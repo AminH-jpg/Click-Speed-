@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Click Speed Challenge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #1f2933, #020617);
+      color: #f9fafb;
+    }
+
+    .game-container {
+      width: 95%;
+      max-width: 800px;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .stat-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.2);
+      border: 1px solid rgba(34, 197, 194, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .label {
+      color: #9ca3af;
+    }
+
+    .value {
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .left-controls, .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, #22c55e, #16a34a);
+      color: #022c22;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(30, 64, 175, 0.2);
+      color: #e5e7eb;
+      border: 1px solid rgba(59, 130, 246, 0.6);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .name-input {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e5e7eb;
+      font-size: 0.85rem;
+      min-width: 140px;
+    }
+
+    .name-input::placeholder {
+      color: #6b7280;
+    }
+
+    .game-area {
+      position: relative;
+      margin-top: 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(55, 65, 81, 0.8);
+      background: radial-gradient(circle at top left, #0f172a, #020617);
+      overflow: hidden;
+      height: 320px;
+    }
+
+    .target {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f9fafb, #22c55e);
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #022c22;
+      user-select: none;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+    }
+
+    .overlay-message {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.98));
+      text-align: center;
+      padding: 20px;
+    }
+
+    .overlay-box {
+      max-width: 320px;
+    }
+
+    .overlay-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .overlay-text {
+      font-size: 0.95rem;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    .highscore {
+      font-size: 0.85rem;
+      color: #a5b4fc;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .game-area {
+        height: 260px;
+      }
+      .target {
+        width: 52px;
+        height: 52px;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="header">
+      <div>
+        <div class="title">Click Speed Challenge</div>
+        <div class="subtitle">Tap the glowing circle as many times as you can in 30 seconds.</div>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">
+          <span class="label">Time:</span>
+          <span class="value" id="time">30</span>s
+        </div>
+        <div class="stat-pill">
+          <span class="label">Score:</span>
+          <span class="value" id="score">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="label">Best:</span>
+          <span class="value" id="best-score">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="left-controls">
+        <button class="btn-primary" id="start-btn">Start Game</button>
+        <button class="btn-secondary" id="reset-btn">Reset</button>
+      </div>
+      <div class="right-controls">
+        <input
+          type="text"
+          id="player-name"
+          class="name-input"
+          placeholder="Enter your name (optional)"
+        />
+      </div>
+    </div>
+
+    <div class="game-area" id="game-area">
+      <div class="overlay-message" id="overlay">
+        <div class="overlay-box">
+          <div class="overlay-title">Ready?</div>
+          <div class="overlay-text">
+            Press <strong>Start Game</strong>, then tap the glowing circle as fast as you can.
+          </div>
+          <div class="highscore" id="highscore-info"></div>
+        </div>
+      </div>
+      <div class="target" id="target" style="display: none;">+1</div>
+    </div>
+  </div>
+
+  <script>
+    const startBtn = document.getElementById("start-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const timeEl = document.getElementById("time");
+    const scoreEl = document.getElementById("score");
+    const bestScoreEl = document.getElementById("best-score");
+    const gameArea = document.getElementById("game-area");
+    const target = document.getElementById("target");
+    const overlay = document.getElementById("overlay");
+    const playerNameInput = document.getElementById("player-name");
+    const highscoreInfo = document.getElementById("highscore-info");
+
+    let timeLeft = 30;
+    let score = 0;
+    let timerId = null;
+    let gameRunning = false;
+
+    const BEST_KEY = "click_game_best_score";
+    const NAME_KEY = "click_game_best_name";
+
+    function loadBestScore() {
+      const best = localStorage.getItem(BEST_KEY);
+      const name = localStorage.getItem(NAME_KEY);
+      if (best !== null) {
+        bestScoreEl.textContent = best;
+        if (name) {
+          highscoreInfo.textContent = `Best score: ${best} by ${name}`;
+        } else {
+          highscoreInfo.textContent = `Best score: ${best}`;
+        }
+      } else {
+        highscoreInfo.textContent = "No best score yet. Be the first!";
+      }
+    }
+
+    function saveBestScore(newScore, name) {
+      localStorage.setItem(BEST_KEY, String(newScore));
+      if (name && name.trim() !== "") {
+        localStorage.setItem(NAME_KEY, name.trim());
+      }
+    }
+
+    function updateTargetPosition() {
+      const areaRect = gameArea.getBoundingClientRect();
+      const size = target.offsetWidth;
+
+      const padding = 10;
+      const minX = padding + size / 2;
+      const maxX = areaRect.width - padding - size / 2;
+      const minY = padding + size / 2;
+      const maxY = areaRect.height - padding - size / 2;
+
+      const x = Math.random() * (maxX - minX) + minX;
+      const y = Math.random() * (maxY - minY) + minY;
+
+      target.style.left = x + "px";
+      target.style.top = y + "px";
+    }
+
+    function startGame() {
+      if (gameRunning) return;
+      gameRunning = true;
+      timeLeft = 30;
+      score = 0;
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      overlay.style.display = "none";
+      target.style.display = "flex";
+      updateTargetPosition();
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      gameRunning = false;
+      clearInterval(timerId);
+      target.style.display = "none";
+      const best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10);
+
+      let msgTitle = "Time's up!";
+      let msgText = `Your final score is ${score}.`;
+      if (score > best) {
+        msgTitle = "New High Score!";
+        msgText = `You scored ${score}, which beats the previous best of ${best}.`;
+        saveBestScore(score, playerNameInput.value);
+      }
+
+      loadBestScore();
+      overlay.querySelector(".overlay-title").textContent = msgTitle;
+      overlay.querySelector(".overlay-text").textContent = msgText;
+      overlay.style.display = "flex";
+    }
+
+    function resetGame() {
+      gameRunning = false;
+      clearInterval(timerId);
+      timeLeft = 30;
+      score = 0;
+      timeEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      target.style.display = "none";
+      overlay.querySelector(".overlay-title").textContent = "Ready?";
+      overlay.querySelector(".overlay-text").textContent =
+        "Press Start Game, then tap the glowing circle as fast as you can.";
+      overlay.style.display = "flex";
+      loadBestScore();
+    }
+
+    target.addEventListener("click", () => {
+      if (!gameRunning) return;
+      score++;
+      scoreEl.textContent = score;
+      updateTargetPosition();
+    });
+
+    startBtn.addEventListener("click", startGame);
+    resetBtn.addEventListener("click", resetGame);
+
+    window.addEventListener("resize", () => {
+      if (gameRunning) {
+        updateTargetPosition();
+      }
+    });
+
+    loadBestScore();
+  </script>
+</body>
+</html>
